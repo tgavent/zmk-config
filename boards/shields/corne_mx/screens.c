@@ -8,10 +8,11 @@
 #include "screens.h"
 
 static void fill(lv_obj_t *canvas, int x, int y, int w, int h, bool black) {
+    lv_color_t *px = (lv_color_t *)lv_canvas_get_img(canvas)->data;
     for (int j = y; j < y + h; j++) {
         for (int i = x; i < x + w; i++) {
             if (i >= 0 && i < SCREEN_W && j >= 0 && j < SCREEN_H) {
-                lv_canvas_set_px_color(canvas, i, j, black ? lv_color_black() : lv_color_white());
+                px[j * SCREEN_W + i] = black ? lv_color_black() : lv_color_white();
             }
         }
     }

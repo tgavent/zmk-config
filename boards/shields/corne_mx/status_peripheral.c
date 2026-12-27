@@ -19,7 +19,7 @@ static int on_sync(struct zmk_behavior_binding *binding, struct zmk_behavior_bin
         .valid = true,
         .layer = binding->param1,
         .profile = binding->param2 & 0xff,
-        .profile_state = (binding->param2 >> 8) & 0xff,
+        .link = (binding->param2 >> 8) & 0xff,
     });
     return ZMK_BEHAVIOR_OPAQUE;
 }

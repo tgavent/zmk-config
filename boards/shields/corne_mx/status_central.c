@@ -1,39 +1,52 @@
 /*
- * Left half: publish the active layer and Bluetooth profile to its own screen, and to the
- * right half (which has no access to either) by running the `scrsync` behavior there.
+ * Left half: publish the active layer, Bluetooth profile and battery levels to its own screen,
+ * and the layer and profile to the right half (which has no access to either) by running the `scrsync` behavior there.
  */
 
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
 
+#include <zmk/battery.h>
 #include <zmk/behavior.h>
 #include <zmk/ble.h>
 #include <zmk/event_manager.h>
+#include <zmk/events/battery_state_changed.h>
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/events/layer_state_changed.h>
 #include <zmk/keymap.h>
 #include <zmk/split/central.h>
 
+#include "screens.h"
 #include "status_screen.h"
 
 #define SYNC_BEHAVIOR "scrsync"
 
-static void publish(void) {
+static void publish(bool force_send) {
+    static struct screen_status sent;
+
     struct screen_status s = {
         .valid = true,
         .layer = zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active()),
         .profile = zmk_ble_active_profile_index(),
-        .profile_state = zmk_ble_active_profile_is_open()        ? PROFILE_PAIRING
-                         : zmk_ble_active_profile_is_connected() ? PROFILE_LINKED
-                                                                 : PROFILE_OFFLINE,
+        .link = zmk_ble_active_profile_is_open()        ? LINK_PAIRING
+                : zmk_ble_active_profile_is_connected() ? LINK_LINKED
+                                                        : LINK_OFFLINE,
+        .battery_left = zmk_battery_state_of_charge(),
     };
+    zmk_split_central_get_peripheral_battery_level(0, &s.battery_right); // 0 if disconnected
     screen_status_set(s);
+
+    // Battery levels stay on this half, so don't use the radio when only those changed.
+    if (!force_send && s.layer == sent.layer && s.profile == sent.profile && s.link == sent.link) {
+        return;
+    }
+    sent = s;
 
     struct zmk_behavior_binding binding = {
         .behavior_dev = SYNC_BEHAVIOR,
         .param1 = s.layer,
-        .param2 = s.profile | (s.profile_state << 8),
+        .param2 = s.profile | (s.link << 8),
     };
     struct zmk_behavior_binding_event event = {.timestamp = k_uptime_get()};
     for (int i = 0; i < ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT; i++) {
@@ -47,7 +60,7 @@ static const uint8_t resend_delays_s[] = {1, 2, 5, 10};
 static atomic_t resend_step;
 
 static void resend_cb(struct k_work *work) {
-    publish();
+    publish(true);
 
     atomic_val_t next = atomic_inc(&resend_step) + 1;
     if (next < ARRAY_SIZE(resend_delays_s)) {
@@ -74,10 +87,16 @@ static int status_init(void) {
 }
 SYS_INIT(status_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
+// Events arrive on several threads; publish from one.
+static void publish_cb(struct k_work *work) { publish(false); }
+static K_WORK_DEFINE(publish_work, publish_cb);
+
 static int on_event(const zmk_event_t *eh) {
-    publish();
+    k_work_submit(&publish_work);
     return ZMK_EV_EVENT_BUBBLE;
 }
 ZMK_LISTENER(corne_mx_status, on_event);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_layer_state_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(corne_mx_status, zmk_battery_state_changed);
+ZMK_SUBSCRIPTION(corne_mx_status, zmk_peripheral_battery_state_changed);

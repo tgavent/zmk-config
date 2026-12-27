@@ -20,7 +20,7 @@ fi
 docker run --rm -u "$(id -u):$(id -g)" -v "$cache:/cache" -v "$shield:/shield:ro" -v "$here:/tool:ro" \
     zmkfirmware/zmk-build-arm:stable bash -euc '
     L=/cache/'"$rev"'
-    F="-O1 -DLV_CONF_SKIP -DLV_COLOR_DEPTH=1 -DLV_FONT_MONTSERRAT_14=1 -DLV_FONT_MONTSERRAT_20=1 -DLV_FONT_MONTSERRAT_26=1 -DLV_FONT_UNSCII_8=1 -I$L"
+    F="-O1 -DLV_CONF_SKIP -DLV_COLOR_DEPTH=1 -DLV_FONT_MONTSERRAT_14=1 -DLV_FONT_MONTSERRAT_20=1 -DLV_FONT_UNSCII_8=1 -I$L"
     key=$(echo "$F" | md5sum | cut -c1-8)
     lib=/cache/lvgl-$key.a
     if [ ! -f $lib ]; then

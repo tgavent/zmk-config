@@ -3,17 +3,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-enum profile_state {
-    PROFILE_PAIRING, // nothing paired on this slot
-    PROFILE_OFFLINE, // paired, but that computer isn't connected
-    PROFILE_LINKED,  // connected
-};
-
 struct screen_status {
     bool valid; // false until the state is known (right half: until the left half sends it)
     uint8_t layer;
     uint8_t profile;
-    uint8_t profile_state;
+    uint8_t link; // LINK_* in screens.h
+    // Percent, 0 = unknown. Only set on the left half.
+    uint8_t battery_left;
+    uint8_t battery_right;
 };
 
 // Safe to call from any thread, and before the display is up.
