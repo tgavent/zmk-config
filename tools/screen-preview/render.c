@@ -56,5 +56,21 @@ int main(int argc, char **argv) {
     }
     draw_right_screen(canvas, -1, "");
     save();
+    // Home page: dog frames, then its footer for every slot and layer, then the art.
+    for (int m = 0; m < DOG_MOODS; m++) {
+        for (int f = 0; f < DOG_FRAMES; f++) {
+            draw_dog_screen(canvas, m, f, "");
+            save();
+        }
+    }
+    static const char *slots[] = {"PC", "Mac", "iPad"};
+    for (int s = 0; s < 3; s++) {
+        for (int l = 0; l < 4; l++) {
+            draw_dog_screen(canvas, 0, 0, l ? layers[l] : slots[s]);
+            save();
+        }
+    }
+    draw_art_screen(canvas);
+    save();
     return fclose(out);
 }

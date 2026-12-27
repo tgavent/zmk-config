@@ -28,7 +28,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$cache:/cache" -v "$shield:/shield:ro
         find $L/src -name "*.c" | xargs -P 8 -I{} sh -c "gcc -w $F -c {} -o \$(echo {} | md5sum | cut -c1-16).o"
         ar rcs $lib.tmp *.o && mv $lib.tmp $lib
     fi
-    gcc -Wall -Wno-unused-parameter $F -I/shield /tool/render.c /shield/screens.c $lib -lm -o /tmp/render
+    gcc -Wall -Wno-unused-parameter $F -I/shield /tool/render.c /shield/screens.c /shield/home.c $lib -lm -o /tmp/render
     /tmp/render /cache/frames.bin'
 
 python3 -I "$here/make_page.py" "$cache/frames.bin" "$here/template.html" "$out"

@@ -18,6 +18,14 @@ struct left_screen {
     int8_t battery_right;  // percent, -1 = unknown
 };
 
-// Both draw upright on a SCREEN_W x SCREEN_H true-color canvas.
+// The dog's mood, from typing speed.
+enum { DOG_SLEEP, DOG_SIT, DOG_WALK, DOG_RUN, DOG_ZOOM, DOG_MOODS };
+#define DOG_FRAMES 16 // every animation loops after this many frames
+
+// Home page: the dog on the left half, a night landscape on the right half.
+void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const char *footer);
+void draw_art_screen(lv_obj_t *canvas);
+
+// Reference page. Both draw upright on a SCREEN_W x SCREEN_H true-color canvas.
 void draw_left_screen(lv_obj_t *canvas, const struct left_screen *s);
 void draw_right_screen(lv_obj_t *canvas, int layer, const char *name); // layer < 0: no link

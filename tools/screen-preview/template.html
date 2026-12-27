@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Corne MX screen preview</title>
-<meta name="claude:search" content="A preview tool for the two small black and white nice!view screens on a split Corne keyboard. Pick a layer, Bluetooth slot, connection and battery level to see what the left and right screens draw, enlarged or at about real size, with every layer listed below. Yellow page with two black keyboard screens. Also a display simulator or mock-up.">
+<meta name="claude:search" content="A preview tool for the two small black and white nice!view screens on a split Corne keyboard. Pick a layer, Bluetooth slot, connection and battery level to see what the left and right screens draw, enlarged or at about real size, with every layer listed below. The home page has an animated dog that speeds up as you type in a box. Yellow page with two black keyboard screens. Also a display simulator or mock-up.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd02e,#211a00);--ink:light-dark(#17130a,#fff1c2);--on:light-dark(#ffd02e,#211a00)}
@@ -19,6 +19,7 @@ canvas{display:block;image-rendering:pixelated;background:#d9dbd3;border:8px sol
 form{flex:1 1 280px}fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:800;padding:0;margin-bottom:4px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 label{position:relative;display:block}
+textarea{display:block;width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:4px;background:none;color:inherit;resize:vertical}textarea::placeholder{color:inherit;opacity:.7}.col{flex:0 1 460px}.try{margin-top:20px}.try label{font-weight:800;margin-bottom:4px}
 input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 label span{display:flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--ink);border-radius:4px;font-weight:600}
 input:checked+span{background:var(--ink);color:var(--on)}
@@ -26,22 +27,25 @@ input:focus-visible+span{outline:3px solid #ff2e6a;outline-offset:2px}
 .all{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:24px 16px}
 </style></head><body><main>
 <h1>Corne MX screen preview</h1>
-<div class="top"><div class="pair">
+<div class="top"><div class="col"><div class="pair">
 <figure><canvas id="left"></canvas><figcaption>Left</figcaption></figure>
 <figure><canvas id="right"></canvas><figcaption>Right</figcaption></figure></div>
+<div class="try"><label for="type">Type here to make the dog run</label><textarea id="type" rows="2" placeholder="Start typing"></textarea><b id="wpm" aria-live="off">0 wpm</b></div></div>
 <form id="f"></form></div>
 <h2>Cheat sheet for every layer</h2>
 <p>Top block is the left hand, bottom block is the right hand. A solid block is the key you're holding, and a dot means nothing special on that layer.</p>
 <div class="all" id="all"></div>
 </main><script>{
 const raw=atob('@@FRAMES@@'),W=68,H=160,N=W*H/8;
-const G={layer:['Base','Num','Nav','Macro'],slot:['1: PC','2: Mac','3: iPad'],link:['Pairing','Offline','Linked'],battery:['Full','Half','Low','Right unknown'],halves:['Connected','Right lost left'],size:['Enlarged','About real size']};
-const T={layer:'Layer held',slot:'Bluetooth slot',link:'Connection to computer',battery:'Batteries',halves:'Link between halves',size:'Size'};
-const v={layer:2,slot:0,link:2,battery:1,halves:0,size:0};
-function draw(c,frame,css){c.width=W;c.height=H;c.style.width=css;c.style.aspectRatio=W+'/'+H;
+const G={page:['Home','Reference'],mood:['Asleep','Sitting','Walking','Running','Zoomies'],layer:['Base','Num','Nav','Macro'],slot:['1: PC','2: Mac','3: iPad'],link:['Pairing','Offline','Linked'],battery:['Full','Half','Low','Right unknown'],halves:['Connected','Right lost left'],size:['Enlarged','About real size']};
+const T={page:'Page (the shortcut flips this)',mood:'Typing speed (Home)',layer:'Layer held',slot:'Bluetooth slot',link:'Connection to computer',battery:'Batteries (Reference)',halves:'Link between halves',size:'Size'};
+const v={page:0,mood:2,layer:0,slot:0,link:2,battery:1,halves:0,size:0};
+function draw(c,frame,css,foot){c.width=W;c.height=H;c.style.width=css;c.style.aspectRatio=W+'/'+H;
  const x=c.getContext('2d');x.fillStyle='#15161a';
- for(let i=0;i<W*H;i++)if(raw.charCodeAt(frame*N+(i>>3))>>(7-i%8)&1)x.fillRect(i%W,i/W|0,1,1)}
+ for(let i=0;i<W*H;i++)if(raw.charCodeAt((foot&&i>=142*W?foot:frame)*N+(i>>3))>>(7-i%8)&1)x.fillRect(i%W,i/W|0,1,1)}
+let tick=0;
 function show(){const css=v.size?'10.8mm':'min(204px,34vw)';
+ if(!v.page){draw(left,149+v.mood*16+tick%16,css,229+v.slot*4+v.layer);draw(right,v.halves?148:241,css);return}
  draw(left,((v.layer*3+v.slot)*3+v.link)*4+v.battery,css);draw(right,144+(v.halves?4:v.layer),css)}
 const left=document.getElementById('left'),right=document.getElementById('right'),f=document.getElementById('f');
 f.innerHTML=Object.keys(G).map(k=>`<fieldset><legend>${T[k]}</legend><div class="opts">${G[k].map((o,i)=>`<label><input type="radio" name="${k}" id="${k}-${i}" value="${i}"${v[k]===i?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`).join('');
@@ -49,4 +53,17 @@ f.onsubmit=e=>e.preventDefault();
 f.onchange=e=>{v[e.target.name]=+e.target.value;show()};
 document.getElementById('all').innerHTML=G.layer.map((n,i)=>`<figure><canvas id="c${i}"></canvas><figcaption>${n}</figcaption></figure>`).join('');
 G.layer.forEach((n,i)=>draw(document.getElementById('c'+i),144+i,'136px'));show();
+// Frame times per mood, in ms. Typing in the box sets the mood like the keyboard would.
+const MS=[700,300,220,130,90],hits=[];let last=0,live=false;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function step(){tick++;
+ if(live){const now=Date.now();while(hits.length&&now-hits[0]>5000)hits.shift();
+  const wpm=Math.round(hits.length*12/5),idle=now-last;
+  const m=idle>15000?0:wpm<1?1:wpm<40?2:wpm<75?3:4;
+  document.getElementById('wpm').textContent=wpm+' wpm';
+  if(m!==v.mood){v.mood=m;document.getElementById('mood-'+m).checked=true}}
+ if(!v.page&&!(still&&!live))show();setTimeout(step,MS[v.mood])}
+document.getElementById('type').oninput=()=>{hits.push(last=Date.now());live=true};
+f.addEventListener('change',e=>{if(e.target.name==='mood')live=false});
+setTimeout(step,300);
 }</script></body></html>
