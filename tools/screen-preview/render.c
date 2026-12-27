@@ -1,5 +1,5 @@
 // Renders every screen state with the real drawing code. Output: one 1360-byte bitmap per
-// state (68x160, 1 bit per pixel, MSB first, 1 = black), in the order preview.py expects.
+// state (68x160, 1 bit per pixel, MSB first, 1 = dark on the real screen), in the order preview.py expects.
 #include <stdio.h>
 #include "screens.h"
 
@@ -10,7 +10,7 @@ static void save(void) {
     for (int i = 0; i < SCREEN_W * SCREEN_H; i += 8) {
         int byte = 0;
         for (int b = 0; b < 8; b++) {
-            byte = byte << 1 | !buf[i + b].full;
+            byte = byte << 1 | buf[i + b].full; // the panel shows LVGL white as dark
         }
         fputc(byte, out);
     }

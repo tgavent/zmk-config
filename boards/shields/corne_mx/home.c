@@ -54,6 +54,15 @@ static void label(lv_obj_t *canvas, int x, int y, int w, const lv_font_t *font,
     lv_canvas_draw_text(canvas, x, y, w, &dsc, str);
 }
 
+// The nice!view shows LVGL black as light and white as dark (confirmed on the keyboard). The
+// Reference page is meant to look that way. The scenes here are drawn as they should appear,
+// then flipped with this.
+static void invert_rows(int from, int to) {
+    for (int i = from * SCREEN_W; i < to * SCREEN_W; i++) {
+        px[i].full = !px[i].full;
+    }
+}
+
 struct point {
     int8_t x;
     int16_t y;
@@ -172,6 +181,9 @@ void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const struct left_sc
     }
     }
 
+    // Flip the scene only: the ground and status area below the dog stay light on black.
+    invert_rows(0, ground);
+
     // Status: device and layer, then the left and right batteries.
     char number[8];
     label(canvas, 1, 129, 66, &lv_font_montserrat_12, LV_TEXT_ALIGN_LEFT,
@@ -217,4 +229,6 @@ void draw_art_screen(lv_obj_t *canvas) {
     }
     pine(60, 156, 34);
     pine(8, 158, 24);
+
+    invert_rows(0, SCREEN_H);
 }
