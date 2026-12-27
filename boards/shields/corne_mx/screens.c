@@ -43,16 +43,54 @@ static void battery_row(lv_obj_t *canvas, int y, const char *side, int percent) 
     }
 }
 
+static void outline(lv_obj_t *canvas, int x, int y, int w, int h) {
+    fill(canvas, x, y, w, h, true);
+    fill(canvas, x + 2, y + 2, w - 4, h - 4, false);
+}
+
+// Device icons: up to 22 px tall, centered on the screen, top edge at y.
+static void draw_pc(lv_obj_t *canvas, int y) { // monitor with a window logo
+    outline(canvas, 19, y, 30, 18);
+    fill(canvas, 29, y + 4, 10, 10, true);
+    fill(canvas, 29, y + 8, 10, 1, false);
+    fill(canvas, 34, y + 4, 1, 10, false);
+    fill(canvas, 32, y + 18, 4, 2, true);
+    fill(canvas, 27, y + 20, 14, 2, true);
+}
+
+static void draw_mac(lv_obj_t *canvas, int y) { // laptop
+    outline(canvas, 20, y + 2, 28, 17);
+    fill(canvas, 15, y + 19, 38, 3, true);
+    fill(canvas, 30, y + 19, 8, 1, false);
+}
+
+static void draw_ipad(lv_obj_t *canvas, int y) { // upright tablet
+    outline(canvas, 26, y, 16, 22);
+    fill(canvas, 31, y + 18, 6, 1, true);
+}
+
+static const struct {
+    const char *name;
+    void (*draw_icon)(lv_obj_t *canvas, int y);
+} slots[] = {{"PC", draw_pc}, {"Mac", draw_mac}, {"iPad", draw_ipad}};
+
 void draw_left_screen(lv_obj_t *canvas, const struct left_screen *s) {
     static const char *const link_names[] = {"Pairing", "Offline", "Linked"};
 
     fill(canvas, 0, 0, SCREEN_W, SCREEN_H, false);
 
-    fill(canvas, 0, 0, SCREEN_W, 44, true);
-    text(canvas, 0, 11, SCREEN_W, &lv_font_montserrat_20, LV_TEXT_ALIGN_CENTER, false, s->layer);
+    fill(canvas, 0, 0, SCREEN_W, 36, true);
+    text(canvas, 0, 7, SCREEN_W, &lv_font_montserrat_20, LV_TEXT_ALIGN_CENTER, false, s->layer);
 
-    text(canvas, 0, 57, SCREEN_W, &lv_font_montserrat_26, LV_TEXT_ALIGN_CENTER, true, s->slot);
-    text(canvas, 0, 87, SCREEN_W, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER, true,
+    char number[8];
+    const char *name = number;
+    snprintf(number, sizeof(number), "BT %d", s->slot + 1);
+    if (s->slot < sizeof(slots) / sizeof(slots[0])) {
+        name = slots[s->slot].name;
+        slots[s->slot].draw_icon(canvas, 42);
+    }
+    text(canvas, 0, 66, SCREEN_W, &lv_font_montserrat_20, LV_TEXT_ALIGN_CENTER, true, name);
+    text(canvas, 0, 90, SCREEN_W, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER, true,
          link_names[s->link]);
 
     fill(canvas, 4, 113, SCREEN_W - 8, 1, true);

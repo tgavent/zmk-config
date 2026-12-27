@@ -35,7 +35,7 @@ input:focus-visible+span{outline:3px solid #ff2e6a;outline-offset:2px}
 <div class="all" id="all"></div>
 </main><script>{
 const raw=atob('@@FRAMES@@'),W=68,H=160,N=W*H/8;
-const G={layer:['Base','Num','Nav','Macro'],slot:['Slot 1','Slot 2','Slot 3'],link:['Pairing','Offline','Linked'],battery:['Full','Half','Low','Right unknown'],halves:['Connected','Right lost left'],size:['Enlarged','About real size']};
+const G={layer:['Base','Num','Nav','Macro'],slot:['1: PC','2: Mac','3: iPad'],link:['Pairing','Offline','Linked'],battery:['Full','Half','Low','Right unknown'],halves:['Connected','Right lost left'],size:['Enlarged','About real size']};
 const T={layer:'Layer held',slot:'Bluetooth slot',link:'Connection to computer',battery:'Batteries',halves:'Link between halves',size:'Size'};
 const v={layer:2,slot:0,link:2,battery:1,halves:0,size:0};
 function draw(c,frame,css){c.width=W;c.height=H;c.style.width=css;c.style.aspectRatio=W+'/'+H;

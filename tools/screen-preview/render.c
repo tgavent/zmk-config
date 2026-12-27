@@ -20,7 +20,6 @@ static void flush(lv_disp_drv_t *d, const lv_area_t *a, lv_color_t *c) { lv_disp
 
 int main(int argc, char **argv) {
     static const char *layers[] = {"Base", "Num", "Nav", "Macro"};
-    static const char *slots[] = {"PC", "Mac", "BT 3"};
     static const int8_t batteries[][2] = {{100, 96}, {62, 48}, {18, 7}, {62, -1}};
     static lv_color_t disp_buf[160 * 10];
     static lv_disp_draw_buf_t db;
@@ -43,7 +42,7 @@ int main(int argc, char **argv) {
         for (int s = 0; s < 3; s++) {
             for (int k = 0; k < 3; k++) {
                 for (int b = 0; b < 4; b++) {
-                    struct left_screen st = {layers[l], slots[s], k, batteries[b][0],
+                    struct left_screen st = {layers[l], s, k, batteries[b][0],
                                              batteries[b][1]};
                     draw_left_screen(canvas, &st);
                     save();

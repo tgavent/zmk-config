@@ -12,7 +12,7 @@ enum { LINK_PAIRING, LINK_OFFLINE, LINK_LINKED };
 
 struct left_screen {
     const char *layer;
-    const char *slot;      // name of the Bluetooth slot, e.g. "Mac"
+    uint8_t slot;          // Bluetooth slot, from 0
     uint8_t link;          // LINK_*
     int8_t battery_left;   // percent, -1 = unknown
     int8_t battery_right;  // percent, -1 = unknown
