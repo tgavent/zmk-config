@@ -7,6 +7,7 @@ struct screen_status {
     bool valid; // false until the state is known (right half: until the left half sends it)
     uint8_t layer;
     uint8_t profile;
+    bool reference; // which page: Reference, or Home
     uint8_t link; // LINK_* in screens.h
     // Percent, 0 = unknown. Only set on the left half.
     uint8_t battery_left;
@@ -15,3 +16,7 @@ struct screen_status {
 
 // Safe to call from any thread, and before the display is up.
 void screen_status_set(struct screen_status status);
+
+// Left half only: typing speed over the last 5 seconds, and ms since the last key.
+int typing_wpm(void);
+uint32_t typing_idle_ms(void);

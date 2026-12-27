@@ -1,3 +1,6 @@
+// Lets config/corne.keymap (shared with the low-profile Corne) use keys only this board has.
+#define HAS_SCREEN_PAGES
+
 / {
     behaviors {
         // Node name is sent over the split link: max 8 characters.
@@ -5,6 +8,12 @@
         scrsync: scrsync {
             compatible = "zmk,behavior-screen-sync";
             #binding-cells = <2>;
+        };
+
+        scrpage: scrpage {
+            compatible = "zmk,behavior-screen-page";
+            #binding-cells = <0>;
+            display-name = "Flip screens";
         };
     };
 };

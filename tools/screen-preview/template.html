@@ -45,7 +45,7 @@ function draw(c,frame,css,foot){c.width=W;c.height=H;c.style.width=css;c.style.a
  for(let i=0;i<W*H;i++)if(raw.charCodeAt((foot&&i>=128*W?foot:frame)*N+(i>>3))>>(7-i%8)&1)x.fillRect(i%W,i/W|0,1,1)}
 let tick=0;
 function show(){const css=v.size?'10.8mm':'min(204px,34vw)';
- if(!v.page){draw(left,149+v.mood*16+tick%16,css,229+(v.slot*4+v.layer)*4+v.battery);draw(right,v.halves?148:277,css);return}
+ if(!v.page){draw(left,149+v.mood*16+tick%16,css,229+(v.slot*4+v.layer)*4+v.battery);draw(right,v.halves?148:v.layer?144+v.layer:277,css);return}
  draw(left,((v.layer*3+v.slot)*3+v.link)*4+v.battery,css);draw(right,144+(v.halves?4:v.layer),css)}
 const left=document.getElementById('left'),right=document.getElementById('right'),f=document.getElementById('f');
 f.innerHTML=Object.keys(G).map(k=>`<fieldset><legend>${T[k]}</legend><div class="opts">${G[k].map((o,i)=>`<label><input type="radio" name="${k}" id="${k}-${i}" value="${i}"${v[k]===i?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`).join('');
@@ -59,7 +59,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function step(){tick++;
  if(live){const now=Date.now();while(hits.length&&now-hits[0]>5000)hits.shift();
   const wpm=Math.round(hits.length*12/5),idle=now-last;
-  const m=idle>15000?0:wpm<1?1:wpm<40?2:wpm<75?3:4;
+  const m=idle>30000?0:wpm<1?1:wpm<40?2:wpm<75?3:4;
   document.getElementById('wpm').textContent=wpm+' wpm';
   if(m!==v.mood){v.mood=m;document.getElementById('mood-'+m).checked=true}}
  if(!v.page&&!(still&&!live))show();setTimeout(step,MS[v.mood])}

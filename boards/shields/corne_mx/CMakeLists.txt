@@ -1,6 +1,6 @@
 if(CONFIG_CORNE_MX_STATUS)
   zephyr_library_include_directories(${CMAKE_SOURCE_DIR}/include)
-  zephyr_library_sources(screens.c status_screen.c)
+  zephyr_library_sources(screens.c home.c status_screen.c)
   if(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     zephyr_library_sources(status_central.c)
   else()

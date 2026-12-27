@@ -3,7 +3,7 @@
  * update it when the keymap changes.
  *
  * Per layer: left half (3 rows + thumbs), then right half (3 rows + thumbs), 6 keys per row.
- * Space = nothing special on this layer, ~ = the key held to get here, lowercase and \1-\6 = icon
+ * Space = nothing special on this layer, ~ = the key held to get here, lowercase and \1-\7 = icon
  * below, anything else is shown as typed.
  */
 #pragma once
@@ -25,7 +25,7 @@ static const char *const cheatsheet[CHEATSHEET_LAYERS][8] = {
      "!`u# \\", "-ldr e", "@%,./ ", "bco   "},
     // Macro
     {"      ", "    ~ ", "      ", "   m~ ",
-     "\1gi-+v", "\2XCV w", "\3\5a\6\4f", " co   "},
+     "\1gi-+v", "\2XCV w", "\3\5a\6\4f", "\7co   "},
 };
 
 struct icon {
@@ -66,5 +66,6 @@ static const struct icon icons[] = {
     {'\1', {"#########", "####.####", "###..####", "####.####", "####.####", "####.####", "###...###", "#########", "........."}}, // BT 1
     {'\2', {"#########", "###...###", "##.###.##", "#####.###", "####.####", "###.#####", "##.....##", "#########", "........."}}, // BT 2
     {'\3', {"#########", "##....###", "######.##", "###...###", "######.##", "######.##", "##....###", "#########", "........."}}, // BT 3
+    {'\7', {"#######..", "#.....#..", "#.....###", "#.....#.#", "#.....#.#", "#######.#", "..#.....#", "..#######", "........."}}, // flip screens
     {'\4', {"#########", "#.#####.#", "##.###.##", "###.#.###", "####.####", "###.#.###", "##.###.##", "#.#####.#", "#########"}}, // BT clear
 };

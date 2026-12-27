@@ -1,0 +1,3 @@
+description: Flips the nice!view screens between the Home and Reference pages
+compatible: "zmk,behavior-screen-page"
+include: zero_param.yaml

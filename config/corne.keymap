@@ -34,6 +34,13 @@
 #define ZOOM_IN &kp LG(EQUAL)
 #define ZOOM_OUT &kp LG(MINUS)
 
+// Corne MX only: flip its screens between Home (dog) and Reference (cheat sheet)
+#ifdef HAS_SCREEN_PAGES
+#define SCREENS &scrpage
+#else
+#define SCREENS &trans
+#endif
+
 / {
     behaviors {
         // On NAV, the F position: tap = ")", hold = MACRO layer.
@@ -121,14 +128,15 @@
 // │      │     │     │     │(held│     │   │ BT2 │ Cut │Copy │Paste│     │ Vol- │
 // │      │     │     │     │     │     │   │ BT3 │Prev │Play │Next │BTclr│ Mute │
 // └──────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────┘
-//                    │     │(NAV)│     │   │     │     │     │
+//                    │     │(NAV)│     │   │Scrn │     │     │
 //                    └─────┴─────┴─────┘   └─────┴─────┴─────┘
-// BT1 = Mac, BT2 = Windows. BTclr erases the pairing of the CURRENT slot.
+// Scrn = flip the screens (Corne MX only).
+// BT1 = Mac, BT2 = Windows (Corne MX: BT1 = Windows, BT2 = Mac, BT3 = iPad). BTclr erases the pairing of the CURRENT slot.
             bindings = <
    &trans &trans &trans &trans &trans &trans     &bt BT_SEL 0 UNDO       REDO     ZOOM_OUT   ZOOM_IN     &kp C_VOL_UP
    &trans &trans &trans &trans &trans &trans     &bt BT_SEL 1 CUT        COPY     PASTE      &trans      &kp C_VOL_DN
    &trans &trans &trans &trans &trans &trans     &bt BT_SEL 2 &kp C_PREV &kp C_PP &kp C_NEXT &bt BT_CLR  &kp C_MUTE
-                        &trans &trans &trans     &trans &trans &trans
+                        &trans &trans &trans     SCREENS &trans &trans
             >;
         };
     };

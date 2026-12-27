@@ -6,6 +6,7 @@ config CORNE_MX_STATUS
     depends on ZMK_DISPLAY && ZMK_SPLIT_BLE
     select LV_USE_CANVAS
     select LV_USE_IMG
+    select LV_FONT_MONTSERRAT_12
     select LV_FONT_MONTSERRAT_14
     select LV_FONT_MONTSERRAT_20
     select LV_FONT_UNSCII_8

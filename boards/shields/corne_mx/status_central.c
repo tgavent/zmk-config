@@ -3,6 +3,7 @@
  * and the layer and profile to the right half (which has no access to either) by running the `scrsync` behavior there.
  */
 
+#include <drivers/behavior.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
@@ -13,6 +14,7 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/battery_state_changed.h>
 #include <zmk/events/ble_active_profile_changed.h>
+#include <zmk/events/keycode_state_changed.h>
 #include <zmk/events/layer_state_changed.h>
 #include <zmk/keymap.h>
 #include <zmk/split/central.h>
@@ -20,7 +22,11 @@
 #include "screens.h"
 #include "status_screen.h"
 
+#define DT_DRV_COMPAT zmk_behavior_screen_page
+
 #define SYNC_BEHAVIOR "scrsync"
+
+static bool reference_page;
 
 static void publish(bool force_send) {
     static struct screen_status sent;
@@ -32,13 +38,15 @@ static void publish(bool force_send) {
         .link = zmk_ble_active_profile_is_open()        ? LINK_PAIRING
                 : zmk_ble_active_profile_is_connected() ? LINK_LINKED
                                                         : LINK_OFFLINE,
+        .reference = reference_page,
         .battery_left = zmk_battery_state_of_charge(),
     };
     zmk_split_central_get_peripheral_battery_level(0, &s.battery_right); // 0 if disconnected
     screen_status_set(s);
 
     // Battery levels stay on this half, so don't use the radio when only those changed.
-    if (!force_send && s.layer == sent.layer && s.profile == sent.profile && s.link == sent.link) {
+    if (!force_send && s.layer == sent.layer && s.profile == sent.profile && s.link == sent.link &&
+        s.reference == sent.reference) {
         return;
     }
     sent = s;
@@ -46,7 +54,7 @@ static void publish(bool force_send) {
     struct zmk_behavior_binding binding = {
         .behavior_dev = SYNC_BEHAVIOR,
         .param1 = s.layer,
-        .param2 = s.profile | (s.link << 8),
+        .param2 = s.profile | (s.link << 8) | (s.reference << 16),
     };
     struct zmk_behavior_binding_event event = {.timestamp = k_uptime_get()};
     for (int i = 0; i < ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT; i++) {
@@ -100,3 +108,57 @@ ZMK_SUBSCRIPTION(corne_mx_status, zmk_layer_state_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_ble_active_profile_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_battery_state_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_peripheral_battery_state_changed);
+
+// Shortcut: flip the page on both halves.
+static int on_flip(struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
+    reference_page = !reference_page;
+    k_work_submit(&publish_work);
+    return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static int on_flip_released(struct zmk_behavior_binding *binding,
+                            struct zmk_behavior_binding_event event) {
+    return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static const struct behavior_driver_api screen_page_api = {
+    .binding_pressed = on_flip,
+    .binding_released = on_flip_released,
+#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+#endif
+};
+
+BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,
+                        &screen_page_api);
+
+// Typing speed for the dog. ZMK's own WPM counter restarts every 5 s, which would make the dog
+// stutter, so keep the times of recent key presses and count the ones in a rolling window.
+#define WPM_WINDOW_MS 5000
+static uint32_t key_times[64];
+static uint32_t key_count;
+
+int typing_wpm(void) {
+    uint32_t now = k_uptime_get_32();
+    int recent = 0;
+    for (int i = 0; i < MIN(key_count, ARRAY_SIZE(key_times)); i++) {
+        recent += now - key_times[i] < WPM_WINDOW_MS;
+    }
+    return recent * (60000 / WPM_WINDOW_MS) / 5; // 5 keys = 1 word
+}
+
+uint32_t typing_idle_ms(void) {
+    uint32_t last = key_count ? key_times[(key_count - 1) % ARRAY_SIZE(key_times)] : 0;
+    return k_uptime_get_32() - last;
+}
+
+static int on_key(const zmk_event_t *eh) {
+    const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    if (ev != NULL && ev->state) {
+        key_times[key_count % ARRAY_SIZE(key_times)] = k_uptime_get_32();
+        key_count++;
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+ZMK_LISTENER(corne_mx_typing, on_key);
+ZMK_SUBSCRIPTION(corne_mx_typing, zmk_keycode_state_changed);
