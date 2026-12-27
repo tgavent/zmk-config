@@ -1,0 +1,10 @@
+/ {
+    behaviors {
+        // Node name is sent over the split link: max 8 characters.
+        // Must match SYNC_BEHAVIOR in status_central.c.
+        scrsync: scrsync {
+            compatible = "zmk,behavior-screen-sync";
+            #binding-cells = <2>;
+        };
+    };
+};

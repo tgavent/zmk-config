@@ -1,0 +1,83 @@
+/*
+ * Left half: publish the active layer and Bluetooth profile to its own screen, and to the
+ * right half (which has no access to either) by running the `scrsync` behavior there.
+ */
+
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/init.h>
+#include <zephyr/kernel.h>
+
+#include <zmk/behavior.h>
+#include <zmk/ble.h>
+#include <zmk/event_manager.h>
+#include <zmk/events/ble_active_profile_changed.h>
+#include <zmk/events/layer_state_changed.h>
+#include <zmk/keymap.h>
+#include <zmk/split/central.h>
+
+#include "status_screen.h"
+
+#define SYNC_BEHAVIOR "scrsync"
+
+static void publish(void) {
+    struct screen_status s = {
+        .valid = true,
+        .layer = zmk_keymap_layer_index_to_id(zmk_keymap_highest_layer_active()),
+        .profile = zmk_ble_active_profile_index(),
+        .profile_state = zmk_ble_active_profile_is_open()        ? PROFILE_PAIRING
+                         : zmk_ble_active_profile_is_connected() ? PROFILE_LINKED
+                                                                 : PROFILE_OFFLINE,
+    };
+    screen_status_set(s);
+
+    struct zmk_behavior_binding binding = {
+        .behavior_dev = SYNC_BEHAVIOR,
+        .param1 = s.layer,
+        .param2 = s.profile | (s.profile_state << 8),
+    };
+    struct zmk_behavior_binding_event event = {.timestamp = k_uptime_get()};
+    for (int i = 0; i < ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT; i++) {
+        zmk_split_central_invoke_behavior(i, &binding, event, true);
+    }
+}
+
+// The right half needs the current state whenever it (re)connects, but it can only receive it
+// once ZMK has finished service discovery, which has no event. So resend a few times.
+static const uint8_t resend_delays_s[] = {1, 2, 5, 10};
+static atomic_t resend_step;
+
+static void resend_cb(struct k_work *work) {
+    publish();
+
+    atomic_val_t next = atomic_inc(&resend_step) + 1;
+    if (next < ARRAY_SIZE(resend_delays_s)) {
+        k_work_schedule(k_work_delayable_from_work(work), K_SECONDS(resend_delays_s[next]));
+    }
+}
+static K_WORK_DELAYABLE_DEFINE(resend_work, resend_cb);
+
+static void start_resend(void) {
+    atomic_set(&resend_step, 0);
+    k_work_reschedule(&resend_work, K_SECONDS(resend_delays_s[0]));
+}
+
+static void on_connected(struct bt_conn *conn, uint8_t err) {
+    if (!err) {
+        start_resend();
+    }
+}
+BT_CONN_CB_DEFINE(corne_mx_conn_cb) = {.connected = on_connected};
+
+static int status_init(void) {
+    start_resend();
+    return 0;
+}
+SYS_INIT(status_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+
+static int on_event(const zmk_event_t *eh) {
+    publish();
+    return ZMK_EV_EVENT_BUBBLE;
+}
+ZMK_LISTENER(corne_mx_status, on_event);
+ZMK_SUBSCRIPTION(corne_mx_status, zmk_layer_state_changed);
+ZMK_SUBSCRIPTION(corne_mx_status, zmk_ble_active_profile_changed);
