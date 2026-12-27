@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Corne MX screen preview</title>
+<meta name="claude:search" content="A preview tool for the two small black and white nice!view screens on a split Corne keyboard. Pick a layer, Bluetooth slot, connection and battery level to see what the left and right screens draw, enlarged or at about real size, with every layer listed below. Yellow page with two black keyboard screens. Also a display simulator or mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#211a00);--ink:light-dark(#17130a,#fff1c2);--on:light-dark(#ffd02e,#211a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:24px max(16px,4vw) 48px}
+h1{font-size:clamp(32px,5vw,42px);line-height:1.05;font-weight:800;margin:0 0 20px}
+h2{font-size:26px;line-height:1.1;font-weight:800;margin:36px 0 12px}
+p{max-width:66ch;margin:0 0 12px}
+.top{display:flex;flex-wrap:wrap;gap:32px 48px}
+.pair{display:flex;gap:20px;align-items:flex-start}
+figure{margin:0;text-align:center}figcaption{font-weight:600;margin-top:6px}
+canvas{display:block;image-rendering:pixelated;background:#d9dbd3;border:8px solid #17171b;border-radius:8px;box-sizing:content-box;margin:auto}
+form{flex:1 1 280px}fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:800;padding:0;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+label{position:relative;display:block}
+input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+label span{display:flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--ink);border-radius:4px;font-weight:600}
+input:checked+span{background:var(--ink);color:var(--on)}
+input:focus-visible+span{outline:3px solid #ff2e6a;outline-offset:2px}
+.all{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:24px 16px}
+</style></head><body><main>
+<h1>Corne MX screen preview</h1>
+<div class="top"><div class="pair">
+<figure><canvas id="left"></canvas><figcaption>Left</figcaption></figure>
+<figure><canvas id="right"></canvas><figcaption>Right</figcaption></figure></div>
+<form id="f"></form></div>
+<h2>Cheat sheet for every layer</h2>
+<p>Top block is the left hand, bottom block is the right hand. A solid block is the key you're holding, and a dot means nothing special on that layer.</p>
+<div class="all" id="all"></div>
+</main><script>{
+const raw=atob('@@FRAMES@@'),W=68,H=160,N=W*H/8;
+const G={layer:['Base','Num','Nav','Macro'],slot:['Slot 1','Slot 2','Slot 3'],link:['Pairing','Offline','Linked'],battery:['Full','Half','Low','Right unknown'],halves:['Connected','Right lost left'],size:['Enlarged','About real size']};
+const T={layer:'Layer held',slot:'Bluetooth slot',link:'Connection to computer',battery:'Batteries',halves:'Link between halves',size:'Size'};
+const v={layer:2,slot:0,link:2,battery:1,halves:0,size:0};
+function draw(c,frame,css){c.width=W;c.height=H;c.style.width=css;c.style.aspectRatio=W+'/'+H;
+ const x=c.getContext('2d');x.fillStyle='#15161a';
+ for(let i=0;i<W*H;i++)if(raw.charCodeAt(frame*N+(i>>3))>>(7-i%8)&1)x.fillRect(i%W,i/W|0,1,1)}
+function show(){const css=v.size?'10.8mm':'min(204px,34vw)';
+ draw(left,((v.layer*3+v.slot)*3+v.link)*4+v.battery,css);draw(right,144+(v.halves?4:v.layer),css)}
+const left=document.getElementById('left'),right=document.getElementById('right'),f=document.getElementById('f');
+f.innerHTML=Object.keys(G).map(k=>`<fieldset><legend>${T[k]}</legend><div class="opts">${G[k].map((o,i)=>`<label><input type="radio" name="${k}" id="${k}-${i}" value="${i}"${v[k]===i?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`).join('');
+f.onsubmit=e=>e.preventDefault();
+f.onchange=e=>{v[e.target.name]=+e.target.value;show()};
+document.getElementById('all').innerHTML=G.layer.map((n,i)=>`<figure><canvas id="c${i}"></canvas><figcaption>${n}</figcaption></figure>`).join('');
+G.layer.forEach((n,i)=>draw(document.getElementById('c'+i),144+i,'136px'));show();
+}</script></body></html>
