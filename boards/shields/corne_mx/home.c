@@ -2,6 +2,8 @@
  * Home page art. Like screens.c, depends only on LVGL so it can be previewed on a PC.
  */
 
+#include <stdio.h>
+
 #include "dog.h"
 #include "screens.h"
 
@@ -95,9 +97,22 @@ static const struct point left_stars[] = {{8, 9},  {22, 20}, {37, 6},  {30, 33},
                                           {12, 30}, {47, 38}, {4, 44}, {58, 8},  {44, 20}};
 static const struct point left_ridge[] = {{0, 58}, {12, 46}, {22, 56}, {40, 40}, {56, 58}, {68, 50}};
 
-void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const char *footer) {
+// Small battery with its percentage, 33 px wide.
+static void battery(lv_obj_t *canvas, int x, int y, int percent) {
+    char value[12] = "--";
+    rect(x, y + 3, 11, 8, true);
+    rect(x + 1, y + 4, 9, 6, false);
+    rect(x + 11, y + 5, 1, 4, true);
+    if (percent >= 0) {
+        snprintf(value, sizeof(value), "%d", percent);
+        rect(x + 2, y + 5, (percent * 7 + 50) / 100, 4, true);
+    }
+    label(canvas, x + 12, y, 21, &lv_font_montserrat_12, LV_TEXT_ALIGN_RIGHT, value);
+}
+
+void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const struct left_screen *s) {
     static const uint8_t speed[DOG_MOODS] = {0, 0, 4, 8, 12}; // scenery px per frame
-    const int ground = 134;
+    const int ground = 122;
 
     px = (lv_color_t *)lv_canvas_get_img(canvas)->data;
     rect(0, 0, SCREEN_W, 74, true);
@@ -128,7 +143,7 @@ void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const char *footer) 
         }
         int z = frame / 4;
         for (int i = 0; i < z; i++) {
-            label(canvas, 44 + i * 6, 102 - i * 9, 12, &lv_font_unscii_8, LV_TEXT_ALIGN_LEFT, "z");
+            label(canvas, 44 + i * 6, ground - 32 - i * 7, 12, &lv_font_unscii_8, LV_TEXT_ALIGN_LEFT, "z");
         }
         break;
     }
@@ -146,9 +161,9 @@ void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const char *footer) 
         sprite(7, y, 2, dog_run_body, DOG_BODY_ROWS);
         sprite(7, y + 2 * DOG_BODY_ROWS, 2, dog_run[step], DOG_LEG_ROWS);
         if (mood == DOG_ZOOM) { // speed lines and kicked-up snow
-            rect(0, 88 + step * 3, 14, 1, true);
-            rect(2 - step * 2, 95, 9, 1, true);
-            rect(42 - step * 8, 82, 16, 1, true);
+            rect(0, ground - 46 + step * 3, 14, 1, true);
+            rect(2 - step * 2, ground - 39, 9, 1, true);
+            rect(42 - step * 8, ground - 44, 16, 1, true);
             dot(2 + step * 2, ground - 4, true);
             dot(5 - step, ground - 7, true);
             dot(1 + step, ground - 9, true);
@@ -157,7 +172,13 @@ void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const char *footer) 
     }
     }
 
-    label(canvas, 0, 143, SCREEN_W, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER, footer);
+    // Status: device and layer, then the left and right batteries.
+    char number[8];
+    label(canvas, 1, 129, 66, &lv_font_montserrat_12, LV_TEXT_ALIGN_LEFT,
+          slot_name(s->slot, number));
+    label(canvas, 1, 129, 66, &lv_font_montserrat_12, LV_TEXT_ALIGN_RIGHT, s->layer);
+    battery(canvas, 0, 145, s->battery_left);
+    battery(canvas, 35, 145, s->battery_right);
 }
 
 static const struct point right_stars[] = {{7, 12}, {20, 5},  {14, 34}, {61, 9},  {26, 47}, {5, 52},

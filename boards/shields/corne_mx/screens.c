@@ -75,6 +75,14 @@ static const struct {
     void (*draw_icon)(lv_obj_t *canvas, int y);
 } slots[] = {{"PC", draw_pc}, {"Mac", draw_mac}, {"iPad", draw_ipad}};
 
+const char *slot_name(uint8_t slot, char number[8]) {
+    if (slot < sizeof(slots) / sizeof(slots[0])) {
+        return slots[slot].name;
+    }
+    snprintf(number, 8, "BT %d", slot + 1);
+    return number;
+}
+
 void draw_left_screen(lv_obj_t *canvas, const struct left_screen *s) {
     static const char *const link_names[] = {"Pairing", "Offline", "Linked"};
 
@@ -84,13 +92,11 @@ void draw_left_screen(lv_obj_t *canvas, const struct left_screen *s) {
     text(canvas, 0, 7, SCREEN_W, &lv_font_montserrat_20, LV_TEXT_ALIGN_CENTER, false, s->layer);
 
     char number[8];
-    const char *name = number;
-    snprintf(number, sizeof(number), "BT %d", s->slot + 1);
     if (s->slot < sizeof(slots) / sizeof(slots[0])) {
-        name = slots[s->slot].name;
         slots[s->slot].draw_icon(canvas, 42);
     }
-    text(canvas, 0, 66, SCREEN_W, &lv_font_montserrat_20, LV_TEXT_ALIGN_CENTER, true, name);
+    text(canvas, 0, 66, SCREEN_W, &lv_font_montserrat_20, LV_TEXT_ALIGN_CENTER, true,
+         slot_name(s->slot, number));
     text(canvas, 0, 90, SCREEN_W, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER, true,
          link_names[s->link]);
 

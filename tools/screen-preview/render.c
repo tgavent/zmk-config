@@ -56,18 +56,21 @@ int main(int argc, char **argv) {
     }
     draw_right_screen(canvas, -1, "");
     save();
-    // Home page: dog frames, then its footer for every slot and layer, then the art.
+    // Home page: dog frames, then its footer for every slot, layer and battery, then the art.
     for (int m = 0; m < DOG_MOODS; m++) {
         for (int f = 0; f < DOG_FRAMES; f++) {
-            draw_dog_screen(canvas, m, f, "");
+            draw_dog_screen(canvas, m, f, &(struct left_screen){"", 0, 0, 0, 0});
             save();
         }
     }
-    static const char *slots[] = {"PC", "Mac", "iPad"};
     for (int s = 0; s < 3; s++) {
         for (int l = 0; l < 4; l++) {
-            draw_dog_screen(canvas, 0, 0, l ? layers[l] : slots[s]);
-            save();
+            for (int b = 0; b < 4; b++) {
+                struct left_screen st = {layers[l], s, LINK_LINKED, batteries[b][0],
+                                         batteries[b][1]};
+                draw_dog_screen(canvas, 0, 0, &st);
+                save();
+            }
         }
     }
     draw_art_screen(canvas);
