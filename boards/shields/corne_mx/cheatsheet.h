@@ -3,7 +3,7 @@
  * update it when the keymap changes.
  *
  * Per layer: left half (3 rows + thumbs), then right half (3 rows + thumbs), 6 keys per row.
- * Space = nothing special on this layer, ~ = the key held to get here, lowercase and \1-\14 = icon
+ * Space = nothing special on this layer, ~ = the key held to get here, lowercase and \1-\16 = icon
  * below, anything else is shown as typed.
  */
 #pragma once
@@ -24,7 +24,7 @@ static const char *const cheatsheet[CHEATSHEET_LAYERS][8] = {
     {"y^|[]$", " <>()=", "s*&{};", "   m~a",
      "!`u# \\", "-ldr e", "@%,./ ", "bco   "},
     // Macro
-    {"z    f", "     v", "     w", "   m ~",
+    {"z   \15f", "    \16v", "     w", "   m ~",
      "\1g\13-+z", "\2\10\11\12  ", "\3\5a\6\4 ", "\7co   "},
 };
 
@@ -34,6 +34,8 @@ struct icon {
 };
 
 static const struct icon icons[] = {
+    {'\15', {"#########", "#.......#", "#.#...#.#", "#.##.##.#", "#.#.#.#.#", "#.#...#.#", "#.......#", "#########", "..#####.."}}, // monitor input: Mac
+    {'\16', {"#########", "#.......#", "#..###..#", "#..#..#.#", "#..###..#", "#..#....#", "#.......#", "#########", "..#####.."}}, // monitor input: PC
     {'u', {"....#....", "...###...", "..#####..", ".#######.", "....#....", "....#....", "....#....", "....#....", "........."}}, // up
     {'d', {"....#....", "....#....", "....#....", "....#....", ".#######.", "..#####..", "...###...", "....#....", "........."}}, // down
     {'l', {"...#.....", "..##.....", ".###.....", "#########", ".###.....", "..##.....", "...#.....", ".........", "........."}}, // left
