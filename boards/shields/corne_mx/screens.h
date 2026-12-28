@@ -30,4 +30,5 @@ void draw_art_screen(lv_obj_t *canvas);
 
 // Reference page. Both draw upright on a SCREEN_W x SCREEN_H true-color canvas.
 void draw_left_screen(lv_obj_t *canvas, const struct left_screen *s);
-void draw_right_screen(lv_obj_t *canvas, int layer, const char *name); // layer < 0: no link
+// layer < 0: no link. pc: show Ctrl and Win where Apple devices get Cmd and Ctrl.
+void draw_right_screen(lv_obj_t *canvas, int layer, const char *name, bool pc);

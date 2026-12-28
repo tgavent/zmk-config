@@ -1,5 +1,6 @@
 // Lets config/corne.keymap (shared with the low-profile Corne) use keys only this board has.
 #define HAS_SCREEN_PAGES
+#define HAS_OS_KEYS
 
 / {
     behaviors {
@@ -14,6 +15,18 @@
             compatible = "zmk,behavior-screen-page";
             #binding-cells = <0>;
             display-name = "Flip screens";
+        };
+
+        os_key: os_key {
+            compatible = "zmk,behavior-os-key";
+            #binding-cells = <2>;
+            display-name = "Apple / PC key";
+        };
+
+        app_switch: app_switch {
+            compatible = "zmk,behavior-app-switch";
+            #binding-cells = <0>;
+            display-name = "App switcher";
         };
     };
 };

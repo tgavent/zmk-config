@@ -14,11 +14,13 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/battery_state_changed.h>
 #include <zmk/events/ble_active_profile_changed.h>
+#include <zmk/events/endpoint_changed.h>
 #include <zmk/events/keycode_state_changed.h>
 #include <zmk/events/layer_state_changed.h>
 #include <zmk/keymap.h>
 #include <zmk/split/central.h>
 
+#include "os_keys.h"
 #include "screens.h"
 #include "status_screen.h"
 
@@ -38,6 +40,7 @@ static void publish(bool force_send) {
         .link = zmk_ble_active_profile_is_open()        ? LINK_PAIRING
                 : zmk_ble_active_profile_is_connected() ? LINK_LINKED
                                                         : LINK_OFFLINE,
+        .pc = target_is_pc(),
         .reference = reference_page,
         .battery_left = zmk_battery_state_of_charge(),
     };
@@ -46,7 +49,7 @@ static void publish(bool force_send) {
 
     // Battery levels stay on this half, so don't use the radio when only those changed.
     if (!force_send && s.layer == sent.layer && s.profile == sent.profile && s.link == sent.link &&
-        s.reference == sent.reference) {
+        s.reference == sent.reference && s.pc == sent.pc) {
         return;
     }
     sent = s;
@@ -54,7 +57,7 @@ static void publish(bool force_send) {
     struct zmk_behavior_binding binding = {
         .behavior_dev = SYNC_BEHAVIOR,
         .param1 = s.layer,
-        .param2 = s.profile | (s.link << 8) | (s.reference << 16),
+        .param2 = s.profile | (s.link << 8) | (s.reference << 16) | (s.pc << 17),
     };
     struct zmk_behavior_binding_event event = {.timestamp = k_uptime_get()};
     for (int i = 0; i < ZMK_SPLIT_CENTRAL_PERIPHERAL_COUNT; i++) {
@@ -106,6 +109,7 @@ static int on_event(const zmk_event_t *eh) {
 ZMK_LISTENER(corne_mx_status, on_event);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_layer_state_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(corne_mx_status, zmk_endpoint_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_battery_state_changed);
 ZMK_SUBSCRIPTION(corne_mx_status, zmk_peripheral_battery_state_changed);
 

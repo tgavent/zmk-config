@@ -1,0 +1,3 @@
+description: Cmd+Tab / Alt+Tab, with the modifier held until the layer is released
+compatible: "zmk,behavior-app-switch"
+include: zero_param.yaml

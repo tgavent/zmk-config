@@ -58,7 +58,7 @@ static void redraw(void) {
     if (s.valid && !s.reference && s.layer == 0) {
         draw_art_screen(upright);
     } else {
-        draw_right_screen(upright, s.valid ? s.layer : -1, name);
+        draw_right_screen(upright, s.valid ? s.layer : -1, name, s.pc);
     }
 #endif
 

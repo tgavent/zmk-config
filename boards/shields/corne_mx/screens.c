@@ -148,7 +148,7 @@ static void draw_key(lv_obj_t *canvas, int x, int y, char key) {
     draw_tall_char(canvas, x + 2, y, key);
 }
 
-void draw_right_screen(lv_obj_t *canvas, int layer, const char *name) {
+void draw_right_screen(lv_obj_t *canvas, int layer, const char *name, bool pc) {
     fill(canvas, 0, 0, SCREEN_W, SCREEN_H, false);
 
     if (layer < 0 || layer >= CHEATSHEET_LAYERS) {
@@ -166,7 +166,11 @@ void draw_right_screen(lv_obj_t *canvas, int layer, const char *name) {
         for (int col = 0; col < 6; col++) {
             bool no_key = (row == 3 && col < 3) || (row == 7 && col > 2);
             if (!no_key) {
-                draw_key(canvas, 1 + col * CELL_W, y, keys[col]);
+                char key = keys[col];
+                if (pc && (key == 'm' || key == 'c')) {
+                    key = key == 'm' ? 'c' : '\14';
+                }
+                draw_key(canvas, 1 + col * CELL_W, y, key);
             }
         }
     }

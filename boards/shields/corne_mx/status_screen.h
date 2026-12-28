@@ -7,6 +7,7 @@ struct screen_status {
     bool valid; // false until the state is known (right half: until the left half sends it)
     uint8_t layer;
     uint8_t profile;
+    bool pc;        // keys go to the PC, not an Apple device
     bool reference; // which page: Reference, or Home
     uint8_t link; // LINK_* in screens.h
     // Percent, 0 = unknown. Only set on the left half.

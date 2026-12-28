@@ -51,10 +51,10 @@ int main(int argc, char **argv) {
         }
     }
     for (int l = 0; l < 4; l++) {
-        draw_right_screen(canvas, l, layers[l]);
+        draw_right_screen(canvas, l, layers[l], false);
         save();
     }
-    draw_right_screen(canvas, -1, "");
+    draw_right_screen(canvas, -1, "", false);
     save();
     // Home page: dog frames, then its footer for every slot, layer and battery, then the art.
     for (int m = 0; m < DOG_MOODS; m++) {
@@ -75,5 +75,9 @@ int main(int argc, char **argv) {
     }
     draw_art_screen(canvas);
     save();
+    for (int l = 0; l < 4; l++) { // cheat sheet when connected to the PC
+        draw_right_screen(canvas, l, layers[l], true);
+        save();
+    }
     return fclose(out);
 }

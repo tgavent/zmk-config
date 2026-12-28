@@ -44,15 +44,17 @@ function draw(c,frame,css,foot){c.width=W;c.height=H;c.style.width=css;c.style.a
  const x=c.getContext('2d');x.fillStyle='#15161a';
  for(let i=0;i<W*H;i++)if(raw.charCodeAt((foot&&i>=128*W?foot:frame)*N+(i>>3))>>(7-i%8)&1)x.fillRect(i%W,i/W|0,1,1)}
 let tick=0;
+const sheet=l=>(v.slot?144:278)+l;
 function show(){const css=v.size?'10.8mm':'min(204px,34vw)';
- if(!v.page){draw(left,149+v.mood*16+tick%16,css,229+(v.slot*4+v.layer)*4+v.battery);draw(right,v.halves?148:v.layer?144+v.layer:277,css);return}
- draw(left,((v.layer*3+v.slot)*3+v.link)*4+v.battery,css);draw(right,144+(v.halves?4:v.layer),css)}
+ if(!v.page){draw(left,149+v.mood*16+tick%16,css,229+(v.slot*4+v.layer)*4+v.battery);draw(right,v.halves?148:v.layer?sheet(v.layer):277,css);return}
+ draw(left,((v.layer*3+v.slot)*3+v.link)*4+v.battery,css);draw(right,v.halves?148:sheet(v.layer),css)}
 const left=document.getElementById('left'),right=document.getElementById('right'),f=document.getElementById('f');
 f.innerHTML=Object.keys(G).map(k=>`<fieldset><legend>${T[k]}</legend><div class="opts">${G[k].map((o,i)=>`<label><input type="radio" name="${k}" id="${k}-${i}" value="${i}"${v[k]===i?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`).join('');
 f.onsubmit=e=>e.preventDefault();
-f.onchange=e=>{v[e.target.name]=+e.target.value;show()};
+f.onchange=e=>{v[e.target.name]=+e.target.value;show();sheets()};
 document.getElementById('all').innerHTML=G.layer.map((n,i)=>`<figure><canvas id="c${i}"></canvas><figcaption>${n}</figcaption></figure>`).join('');
-G.layer.forEach((n,i)=>draw(document.getElementById('c'+i),144+i,'136px'));show();
+function sheets(){G.layer.forEach((n,i)=>draw(document.getElementById('c'+i),sheet(i),'136px'))}
+sheets();show();
 // Frame times per mood, in ms. Typing in the box sets the mood like the keyboard would.
 const MS=[700,300,220,130,90],hits=[];let last=0,live=false;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;

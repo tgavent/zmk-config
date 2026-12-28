@@ -1,0 +1,3 @@
+description: Key press that depends on the active device. First parameter for Apple, second for PC.
+compatible: "zmk,behavior-os-key"
+include: two_param.yaml
