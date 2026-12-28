@@ -157,6 +157,7 @@ static int on_key(const zmk_event_t *eh) {
     if (ev != NULL && ev->state) {
         key_times[key_count % ARRAY_SIZE(key_times)] = k_uptime_get_32();
         key_count++;
+        screen_wake();
     }
     return ZMK_EV_EVENT_BUBBLE;
 }

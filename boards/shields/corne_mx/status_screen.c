@@ -71,8 +71,11 @@ static void redraw(void) {
             *to = from;
         }
     }
-    if (changed) { // most sleeping frames are identical: don't power the display bus for them
+    if (changed) {
         lv_obj_invalidate(panel);
+        if (lv_scr_act() == lv_obj_get_screen(panel)) {
+            lv_refr_now(NULL); // the regular display tick is slow, see corne_mx.conf
+        }
     }
 }
 
@@ -109,13 +112,24 @@ static void animate_cb(struct k_work *work) {
     } else {
         frame = (frame + 1) % DOG_FRAMES;
     }
-    if (!current.reference) {
-        redraw();
+    if (current.reference) {
+        return; // nothing to animate until the page flips back
+    }
+    redraw();
+    if (mood == DOG_SLEEP) {
+        return; // still picture: no more wake-ups until screen_wake()
     }
     k_work_schedule_for_queue(zmk_display_work_q(), k_work_delayable_from_work(work),
                               K_MSEC(frame_ms[mood]));
 }
 static K_WORK_DELAYABLE_DEFINE(animate_work, animate_cb);
+
+void screen_wake(void) {
+    if (zmk_display_is_initialized()) {
+        // Does nothing if the next frame is already scheduled.
+        k_work_schedule_for_queue(zmk_display_work_q(), &animate_work, K_NO_WAIT);
+    }
+}
 
 #endif // left half
 
@@ -126,6 +140,11 @@ void screen_status_set(struct screen_status status) {
 
     if (zmk_display_is_initialized()) {
         k_work_submit_to_queue(zmk_display_work_q(), &redraw_work);
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+        if (!status.reference) {
+            screen_wake();
+        }
+#endif
     }
 }
 

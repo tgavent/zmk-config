@@ -20,3 +20,6 @@ void screen_status_set(struct screen_status status);
 // Left half only: typing speed over the last 5 seconds, and ms since the last key.
 int typing_wpm(void);
 uint32_t typing_idle_ms(void);
+
+// Left half only: restart the dog after it stopped for sleep or the Reference page.
+void screen_wake(void);

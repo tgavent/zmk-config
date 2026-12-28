@@ -144,18 +144,13 @@ void draw_dog_screen(lv_obj_t *canvas, int mood, int frame, const struct left_sc
 
     int step = frame % 2;
     switch (mood) {
-    case DOG_SLEEP: {
-        bool in = frame / 4 % 2;
-        sprite(10, ground - 2 * DOG_SLEEP_ROWS - (in ? 2 : 0), 2, dog_sleep, DOG_SLEEP_ROWS);
-        if (in) { // chest rises
-            rect(14, ground - 2, 40, 2, true);
-        }
-        int z = frame / 4;
-        for (int i = 0; i < z; i++) {
-            label(canvas, 44 + i * 6, ground - 32 - i * 7, 12, &lv_font_unscii_8, LV_TEXT_ALIGN_LEFT, "z");
+    case DOG_SLEEP: // a still picture, to save battery
+        sprite(10, ground - 2 * DOG_SLEEP_ROWS, 2, dog_sleep, DOG_SLEEP_ROWS);
+        for (int i = 0; i < 3; i++) {
+            label(canvas, 44 + i * 6, ground - 32 - i * 7, 12, &lv_font_unscii_8,
+                  LV_TEXT_ALIGN_LEFT, "z");
         }
         break;
-    }
     case DOG_SIT:
         sprite(12, ground - 2 * DOG_SIT_ROWS, 2, dog_sit, DOG_SIT_ROWS);
         sprite(4, ground - 10, 2, dog_tail[frame / 2 % 2], 5);
