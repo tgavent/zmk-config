@@ -44,9 +44,9 @@
 / {
     behaviors {
         // Left inner thumb: tap = Del, hold = MACRO layer.
-        //  - balanced + hold-trigger-key-positions: using a right-hand key (where everything on
-        //    MACRO is) while holding switches to the layer right away, without waiting 200ms.
-        //    Rolling into a left-hand key still gives Del.
+        //  - balanced + hold-trigger-key-positions: using a key that MACRO has (the right hand,
+        //    and T/G/B) while holding switches to the layer right away, without waiting 200ms.
+        //    Rolling into any other left-hand key still gives Del.
         //  - quick-tap-ms: tap, then press and hold, to repeat Del.
         del_macro: del_macro_layer_tap {
             compatible = "zmk,behavior-hold-tap";
@@ -55,7 +55,7 @@
             flavor = "balanced";
             tapping-term-ms = <200>;
             quick-tap-ms = <175>;
-            hold-trigger-key-positions = <6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35 39 40 41>;
+            hold-trigger-key-positions = <5 17 29 6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35 39 40 41>;
             bindings = <&mo>, <&kp>;
         };
     };
@@ -118,20 +118,20 @@
 
         macro_layer {
             display-name = "Macro";
-// Hold the left inner thumb (Del). Everything is on the right hand.
+// Hold the left inner thumb (Del). Volume on T/G/B, the rest on the right hand.
 // ┌──────┬─────┬─────┬─────┬─────┬─────┐   ┌─────┬─────┬─────┬─────┬─────┬──────┐
-// │      │     │     │     │     │     │   │ BT1 │Undo │Redo │Zoom-│Zoom+│ Vol+ │
-// │      │     │     │     │     │     │   │ BT2 │ Cut │Copy │Paste│     │ Vol- │
-// │      │     │     │     │     │     │   │ BT3 │Prev │Play │Next │BTclr│ Mute │
+// │      │     │     │     │     │Mute │   │ BT1 │Undo │Redo │Zoom-│Zoom+│      │
+// │      │     │     │     │     │Vol+ │   │ BT2 │ Cut │Copy │Paste│     │      │
+// │      │     │     │     │     │Vol- │   │ BT3 │Prev │Play │Next │BTclr│      │
 // └──────┴─────┴─────┼─────┼─────┼─────┤   ├─────┼─────┼─────┼─────┴─────┴──────┘
 //                    │     │     │(held│   │Scrn │     │     │
 //                    └─────┴─────┴─────┘   └─────┴─────┴─────┘
 // Scrn = flip the screens (Corne MX only).
 // BT1 = Mac, BT2 = Windows (Corne MX: BT1 = Windows, BT2 = Mac, BT3 = iPad). BTclr erases the pairing of the CURRENT slot.
             bindings = <
-   &trans &trans &trans &trans &trans &trans     &bt BT_SEL 0 UNDO       REDO     ZOOM_OUT   ZOOM_IN     &kp C_VOL_UP
-   &trans &trans &trans &trans &trans &trans     &bt BT_SEL 1 CUT        COPY     PASTE      &trans      &kp C_VOL_DN
-   &trans &trans &trans &trans &trans &trans     &bt BT_SEL 2 &kp C_PREV &kp C_PP &kp C_NEXT &bt BT_CLR  &kp C_MUTE
+   &trans &trans &trans &trans &trans &kp C_MUTE     &bt BT_SEL 0 UNDO       REDO     ZOOM_OUT   ZOOM_IN     &trans
+   &trans &trans &trans &trans &trans &kp C_VOL_UP   &bt BT_SEL 1 CUT        COPY     PASTE      &trans      &trans
+   &trans &trans &trans &trans &trans &kp C_VOL_DN   &bt BT_SEL 2 &kp C_PREV &kp C_PP &kp C_NEXT &bt BT_CLR  &trans
                         &trans &trans &trans     SCREENS &trans &trans
             >;
         };

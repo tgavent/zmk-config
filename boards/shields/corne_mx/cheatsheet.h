@@ -24,8 +24,8 @@ static const char *const cheatsheet[CHEATSHEET_LAYERS][8] = {
     {"y^|[]$", " <>()=", "s*&{};", "   m~a",
      "!`u# \\", "-ldr e", "@%,./ ", "bco   "},
     // Macro
-    {"      ", "      ", "      ", "   m ~",
-     "\1gi-+v", "\2XCV w", "\3\5a\6\4f", "\7co   "},
+    {"     f", "     v", "     w", "   m ~",
+     "\1gi-+ ", "\2XCV  ", "\3\5a\6\4 ", "\7co   "},
 };
 
 struct icon {
